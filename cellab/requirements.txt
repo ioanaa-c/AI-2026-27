@@ -1,0 +1,7 @@
+numpy
+pydantic
+pytest
+# Deliverable 3. Instalați întâi torch în varianta CPU (vezi README):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+matplotlib
