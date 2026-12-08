@@ -1,0 +1,82 @@
+{
+  "run_name": "2026-12-08_16-45-45",
+  "started": "2026-12-08T16:45:45",
+  "args": {
+    "quick": false,
+    "epochs": null,
+    "out": null,
+    "data": null,
+    "spec": "C:\\Users\\roxan\\Desktop\\AI\\AI-2026-27\\cellab\\specs\\game_of_life.json",
+    "models_dir": "C:\\Users\\roxan\\Desktop\\AI\\AI-2026-27\\cellab\\models",
+    "seed": 0,
+    "rollout_boards": 20,
+    "rollout_steps": 30
+  },
+  "data": "data\\gol_v1.npz",
+  "dataset_meta": {
+    "automaton": "Game of Life",
+    "spec": "specs/game_of_life.json",
+    "size": 32,
+    "boundary": "toroidal",
+    "n_traj": 600,
+    "steps": 40,
+    "seed": 2026,
+    "density_range": [
+      0.1,
+      0.5
+    ],
+    "trajectories": {
+      "train": 480,
+      "val": 60,
+      "test": 60
+    },
+    "pairs": {
+      "train": 19075,
+      "val": 2400,
+      "test": 2393
+    },
+    "pairs_generated": 24000,
+    "alive_pct_mean": 17.02,
+    "duplicates_removed": 96,
+    "empty_boards_removed": 36,
+    "date": "2026-12-06T16:31:43+00:00"
+  },
+  "epochs": 20,
+  "experiments": [
+    {
+      "name": "h2",
+      "hidden": 2,
+      "max_train": null
+    },
+    {
+      "name": "h8",
+      "hidden": 8,
+      "max_train": null
+    },
+    {
+      "name": "h32",
+      "hidden": 32,
+      "max_train": null
+    },
+    {
+      "name": "h32_n200",
+      "hidden": 32,
+      "max_train": 200
+    },
+    {
+      "name": "h32_n2000",
+      "hidden": 32,
+      "max_train": 2000
+    }
+  ],
+  "skipped": [],
+  "rollout": {
+    "boards": 20,
+    "steps": 30
+  },
+  "versions": {
+    "python": "3.15.2",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu"
+  }
+}
