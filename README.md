@@ -203,7 +203,7 @@ O rețea convoluțională mică primește generația `t` a unei table Game of Li
 
 **De ce împărțim pe traiectorii:** două generații vecine din aceeași simulare seamănă foarte mult. Dacă una ar fi în train și cealaltă în test, rețeaua ar fi testată pe ceva aproape văzut.
 
-**De ce baseline-uri:** pe o tablă tipică ~80% din celule sunt moarte, deci un model care prezice „tot mort” are deja ~80% acuratețe pe celule. Baseline-urile arată de la ce valoare încolo un rezultat înseamnă ceva.
+**De ce baseline-uri:** pe o tablă tipică ~83% din celule sunt moarte, deci un model care prezice „tot mort” are deja ~83% acuratețe pe celule. Baseline-urile arată de la ce valoare încolo un rezultat înseamnă ceva.
 
 ### Instalare
 
@@ -214,22 +214,24 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # varianta 
 pip install -r requirements.txt
 ```
 
-**De ce varianta CPU:** rețeaua are cel mult ~1 400 de parametri și se antrenează în câteva zeci de secunde pe procesor. Pe Linux, `pip install torch` simplu descarcă varianta cu CUDA (câțiva GB) de care nu avem nevoie. Pe Windows și macOS, pachetul implicit este deja fără CUDA.
+**De ce varianta CPU:** rețeaua are cel mult ~1 400 de parametri și se antrenează în cel mult 3-4 minute pe procesor. Pe Linux, `pip install torch` simplu descarcă varianta cu CUDA (câțiva GB) de care nu avem nevoie. Pe Windows și macOS, pachetul implicit este deja fără CUDA.
 
 ### Generarea datasetului
 
 ```bash
-python -c "from ml.dataset import build_dataset, save_dataset; d, m = build_dataset('specs/game_of_life.json', n_traj=400, steps=25, size=32, seed=0); save_dataset(d, m, 'data/gol_v1.npz')"
-python -c "from ml.dataset import build_dataset, save_dataset; d, m = build_dataset('specs/game_of_life.json', n_traj=20, steps=20, size=32, seed=0); save_dataset(d, m, 'data/gol_tiny.npz')"
+python -c "from ml.dataset import build_dataset, save_dataset; d, m = build_dataset('specs/game_of_life.json', n_traj=600, steps=40, size=32, seed=2026); save_dataset(d, m, 'data/gol_v1.npz')"
+python -c "from ml.dataset import build_dataset, save_dataset; d, m = build_dataset('specs/game_of_life.json', n_traj=10, steps=20, size=32, seed=2026); save_dataset(d, m, 'data/gol_tiny.npz')"
 ```
 
-Rezultă `data/gol_v1.npz` (setul complet, cu metadatele în `data/gol_v1.json`) și `data/gol_tiny.npz` (câteva sute de perechi, pentru teste și demo).
+Rezultă `data/gol_v1.npz` (setul complet, cu metadatele în `data/gol_v1.json`) și `data/gol_tiny.npz` (200 de perechi, pentru teste și demo).
+
+`gol_v1`: 600 de traiectorii × 40 de pași, densitate inițială aleasă între 10% și 50%; după eliminarea duplicatelor (96) și a tablelor goale (36) rămân 19 075 / 2 400 / 2 393 perechi (train / val / test, din 480 / 60 / 60 de traiectorii). În medie ~17% din celule sunt vii.
 
 ### Rularea experimentelor
 
 ```bash
-python run_d3.py            # experimentele complete (~2 minute pe un laptop)
-python run_d3.py --quick    # demo de laborator pe gol_tiny (~30-60 s)
+python run_d3.py            # experimentele complete (~6 minute pe un laptop, CPU)
+python run_d3.py --quick    # demo de laborator pe gol_tiny (~30 s)
 python run_d3.py --epochs 5 --out results/tmp_proba   # tmp_* nu intră în git
 pytest tests/test_run_d3.py
 ```
@@ -238,25 +240,25 @@ Experimente: `hidden` ∈ {2, 8, 32} cu toate datele de antrenare; `hidden` = 32
 
 ### Rezultate
 
-> **PROVIZORIU.** Cifrele de mai jos au fost obținute cu `run_d3.py` pe motorul real din D2, dar cu module `ml/` provizorii (scrise după contract). După ce se unesc modulele finale, se rulează `python run_d3.py` și tabelul se înlocuiește cu cel din `results/<data-ora>/summary.md`.
+Rulare finală: `results/2026-12-08_16-45-45/` (modele în `models/2026-12-08_16-45-45_*.pt`; grafice: `loss.png`, `rollout.png`).
 
-Date: 7000 / 1500 / 1500 perechi (train / val / test), 20 de epoci, seed 0.
+Date: `gol_v1`, 19 075 / 2 400 / 2 393 perechi (train / val / test), 20 de epoci, seed 0.
 
 | experiment | parametri | cell_acc | board_acc | alive_f1 | pas mediu de divergență | tipare OK |
 |---|---|---|---|---|---|---|
-| h2 | hidden=2, n_train=7000, 29 param. | 83.98% | 0.00% | 0.479 | 1.0 | 2/6 |
-| h8 | hidden=8, n_train=7000, 161 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
-| h32 | hidden=32, n_train=7000, 1 409 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
-| h32_n200 | hidden=32, n_train=200, 1 409 param. | 79.87% | 0.00% | 0.000 | 1.0 | 0/6 |
+| h2 | hidden=2, n_train=19075, 29 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
+| h8 | hidden=8, n_train=19075, 161 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
+| h32 | hidden=32, n_train=19075, 1 409 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
+| h32_n200 | hidden=32, n_train=200, 1 409 param. | 83.81% | 0.00% | 0.000 | 1.0 | 0/6 |
 | h32_n2000 | hidden=32, n_train=2000, 1 409 param. | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
-| baseline_copy | prezice t+1 = t | 81.32% | 0.00% | 0.543 | 1.0 | 3/6 |
-| baseline_dead | prezice tot mort | 79.87% | 0.00% | 0.000 | 1.0 | 0/6 |
+| baseline_copy | prezice t+1 = t | 85.48% | 0.00% | 0.558 | 1.0 | 3/6 |
+| baseline_dead | prezice tot mort | 83.81% | 0.00% | 0.000 | 1.0 | 0/6 |
 | motor (referință) | regula exactă | 100.00% | 100.00% | 1.000 | > 30 (nu diverge) | 6/6 |
 
 **Interpretare.**
 
-- Acuratețea pe celule singură înșală: „tot mort” are deja 80%, iar `h2` (84%) nu prezice corect nicio tablă întreagă. De aceea ne uităm în primul rând la `board_acc` și `alive_f1`.
-- Regula Game of Life încape într-o rețea foarte mică: de la `hidden` = 8 (161 de parametri) predicția e perfectă pe tot setul de test. Cu `hidden` = 2 rețeaua nu are destulă capacitate.
-- Cu 200 de exemple rețeaua învață doar „prezice mort” (rezultate identice cu `baseline_dead`); 2000 de exemple sunt suficiente. La același număr de epoci, 200 de exemple înseamnă și mult mai puțini pași de antrenare, deci efectul vine din ambele.
-- Rollout-ul arată că modelele perfecte nu acumulează erori nici după 30 de pași, deci au învățat regula exactă, nu o aproximare. Modelele imperfecte greșesc de la primul pas. Curbele lor cresc ușor mai târziu doar pentru că tablele se golesc, nu pentru că predicțiile se îmbunătățesc.
+- Acuratețea pe celule singură înșală: „tot mort” are deja 83.8%, iar „copiază tabla” 85.5%, fără să prezică corect nicio tablă întreagă. De aceea ne uităm în primul rând la `board_acc` și `alive_f1`.
+- Regula Game of Life încape într-o rețea foarte mică: cu toate datele, chiar și `hidden` = 2 (29 de parametri) prezice perfect tot setul de test. Mărimea rețelei schimbă viteza de învățare: după 20 de epoci, `val_loss` e ~7·10⁻³ pentru `h2` și ~3·10⁻⁶ pentru `h32` (`loss.png`). Pe `gol_tiny` (160 de perechi, demo `--quick`), `h2` și `h8` nu mai reușesc: o rețea mică are nevoie de mai multe date.
+- Cantitatea de date contează mai mult decât mărimea rețelei: cu 200 de exemple, `h32` învață doar „prezice mort” (rezultate identice cu `baseline_dead`); 2 000 de exemple ajung pentru 100%. La același număr de epoci, 200 de exemple înseamnă și mult mai puțini pași de antrenare, deci efectul vine din ambele.
+- Rollout-ul arată că modelele perfecte nu acumulează erori nici după 30 de pași, deci au învățat regula exactă, nu o aproximare. `h32_n200` greșește de la primul pas; curba lui crește ușor mai târziu doar pentru că tablele reale se golesc, nu pentru că predicțiile se îmbunătățesc.
 - Modelele perfecte trec și testele pe tipare, inclusiv glider-ul care se deplasează: convoluția aplică aceeași regulă în orice poziție, exact ca motorul.
